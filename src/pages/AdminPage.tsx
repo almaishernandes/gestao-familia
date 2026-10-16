@@ -247,7 +247,7 @@ function AdminDashboard() {
   }
 
   function shareCode(name: string, code: string) {
-    const text = `Olá! Sua família "${name}" já pode usar o Agenda Família 🏠\nCrie sua conta em https://familia.institutohernandes.org e use este código de convite: ${code}`;
+    const text = `Olá! Sua família "${name}" já pode usar o Agenda Família 🏠\nCrie sua conta em https://familia.institutohernandes.com.br e use este código de convite: ${code}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   }
 
