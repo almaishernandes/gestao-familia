@@ -25,7 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "feed", label: "Mural", icon: Rss },
   { key: "calendario", label: "Agenda", icon: CalendarDays },
   { key: "compras", label: "Compras", icon: ShoppingCart },
-  { key: "nutricao", label: "Cardápio", icon: Salad },
+  { key: "nutricao", label: "Dieta da Família", icon: Salad },
   { key: "saude", label: "Saúde", icon: HeartPulse },
   { key: "viagens", label: "Viagens", icon: Plane },
   { key: "financas", label: "Finanças", icon: Wallet },
