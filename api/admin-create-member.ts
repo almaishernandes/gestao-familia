@@ -31,19 +31,28 @@ export default async function handler(req: any, res: any) {
   }
   const callerId = userData.user.id;
 
-  const { data: isAdminRow, error: isAdminError } = await db
+  const { familyId, fullName, email, relationship } = req.body ?? {};
+  if (!familyId || !fullName || !email) {
+    res.status(400).json({ error: "familyId, fullName e email são obrigatórios." });
+    return;
+  }
+
+  const { data: isAdminRow } = await db
     .from("platform_admins")
     .select("profile_id")
     .eq("profile_id", callerId)
     .maybeSingle();
-  if (isAdminError || !isAdminRow) {
-    res.status(403).json({ error: "Apenas o suporte (admin) pode cadastrar membros." });
-    return;
-  }
 
-  const { familyId, fullName, email, relationship } = req.body ?? {};
-  if (!familyId || !fullName || !email) {
-    res.status(400).json({ error: "familyId, fullName e email são obrigatórios." });
+  const { data: ownerRow } = await db
+    .from("family_members")
+    .select("profile_id")
+    .eq("family_id", familyId)
+    .eq("profile_id", callerId)
+    .eq("role", "owner")
+    .maybeSingle();
+
+  if (!isAdminRow && !ownerRow) {
+    res.status(403).json({ error: "Só o suporte ou o responsável pela família pode cadastrar membros." });
     return;
   }
 
