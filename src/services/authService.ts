@@ -28,12 +28,3 @@ export async function updatePassword(newPassword: string) {
   const { error } = await supabase.auth.updateUser({ password: newPassword });
   if (error) throw error;
 }
-
-export async function joinFamilyByCode(inviteCode: string, fullName: string) {
-  const { data, error } = await supabase.rpc("join_family_by_code", {
-    p_invite_code: inviteCode,
-    p_full_name: fullName,
-  });
-  if (error) throw error;
-  return data as string; // family_id
-}

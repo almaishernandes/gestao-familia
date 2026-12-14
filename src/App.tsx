@@ -84,7 +84,7 @@ function SubscriptionBlockedScreen({ status, nextDueAt }: { status: string; next
 function FamilyApp() {
   const { activeModule, theme, familyId } = useAppStore();
   const { session, loading: sessionLoading } = useSession();
-  const { loading: familyLoading, hasFamily, reload } = useFamilyContext(session?.user.id);
+  const { loading: familyLoading, hasFamily } = useFamilyContext(session?.user.id);
   const [subscription, setSubscription] = useState<familyService.SubscriptionInfo | null>(null);
   const [subscriptionLoading, setSubscriptionLoading] = useState(true);
 
@@ -107,7 +107,7 @@ function FamilyApp() {
   if (sessionLoading) return <LoadingScreen />;
   if (!session) return <LoginPage />;
   if (familyLoading) return <LoadingScreen />;
-  if (!hasFamily) return <OnboardingPage onDone={reload} />;
+  if (!hasFamily) return <OnboardingPage />;
   if (subscriptionLoading) return <LoadingScreen />;
   if (subscription && (subscription.status === "atrasada" || subscription.status === "cancelada")) {
     return <SubscriptionBlockedScreen status={subscription.status} nextDueAt={subscription.nextDueAt} />;

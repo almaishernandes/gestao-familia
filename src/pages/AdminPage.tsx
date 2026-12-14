@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Home, Plus, Copy, Share2, Users, ShieldAlert, Trash2 } from "lucide-react";
+import { Home, Plus, Users, ShieldAlert, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { TextField, SelectField, PrimaryButton } from "@/components/ui/Field";
@@ -104,15 +104,15 @@ function SubscriptionModal({
 function NewFamilyModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ inviteCode: string } | null>(null);
+  const [result, setResult] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
     setLoading(true);
     try {
-      const created = await adminService.adminCreateFamily(name.trim());
-      setResult({ inviteCode: created.inviteCode });
+      await adminService.adminCreateFamily(name.trim());
+      setResult(true);
       onCreated();
     } catch {
       toastError("Não foi possível criar a família.");
@@ -123,7 +123,7 @@ function NewFamilyModal({ open, onClose, onCreated }: { open: boolean; onClose: 
 
   function handleClose() {
     setName("");
-    setResult(null);
+    setResult(false);
     onClose();
   }
 
@@ -378,16 +378,6 @@ function AdminDashboard() {
     reload();
   }, [reload]);
 
-  function copyCode(code: string) {
-    navigator.clipboard.writeText(code);
-    toastSuccess("Código copiado!");
-  }
-
-  function shareCode(name: string, code: string) {
-    const text = `Olá! Sua família "${name}" já pode usar o Agenda Família 🏠\nCrie sua conta em https://familia.institutohernandes.com.br e use este código de convite: ${code}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-  }
-
   const filtered = families.filter((f) => f.name.toLowerCase().includes(search.toLowerCase()));
   const totalMembers = families.reduce((sum, f) => sum + f.memberCount, 0);
 
@@ -440,7 +430,6 @@ function AdminDashboard() {
                 <th className="px-5 py-3 font-medium">Família</th>
                 <th className="px-5 py-3 font-medium">Membros</th>
                 <th className="px-5 py-3 font-medium">Assinatura</th>
-                <th className="px-5 py-3 font-medium">Código</th>
                 <th className="px-5 py-3 font-medium">Criada em</th>
                 <th className="px-5 py-3 font-medium"></th>
               </tr>
@@ -463,9 +452,6 @@ function AdminDashboard() {
                       {STATUS_LABEL[f.subscriptionStatus]}
                     </button>
                   </td>
-                  <td className="px-5 py-3">
-                    <span className="font-mono text-xs bg-slate-50 dark:bg-slate-700 rounded px-2 py-1">{f.inviteCode}</span>
-                  </td>
                   <td className="px-5 py-3 text-slate-400 text-xs">
                     {format(new Date(f.createdAt), "d MMM yyyy", { locale: ptBR })}
                   </td>
@@ -477,12 +463,6 @@ function AdminDashboard() {
                         title="Gerenciar membros"
                       >
                         <Users className="h-3.5 w-3.5 text-slate-400" />
-                      </button>
-                      <button onClick={() => copyCode(f.inviteCode)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
-                        <Copy className="h-3.5 w-3.5 text-slate-400" />
-                      </button>
-                      <button onClick={() => shareCode(f.name, f.inviteCode)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
-                        <Share2 className="h-3.5 w-3.5 text-slate-400" />
                       </button>
                       <button onClick={() => setDeleteTarget(f)} className="p-1.5 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-600/20">
                         <Trash2 className="h-3.5 w-3.5 text-slate-400 hover:text-danger-500" />
