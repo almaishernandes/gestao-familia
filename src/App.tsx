@@ -8,6 +8,7 @@ import { ToastHost } from "@/components/shared/ToastHost";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { MuralPage } from "@/pages/MuralPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { OnboardingPage } from "@/pages/OnboardingPage";
 import { AdminPage } from "@/pages/AdminPage";
 import { ComprasPage } from "@/pages/ComprasPage";
@@ -136,6 +137,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
       <Route path="/*" element={<FamilyApp />} />
     </Routes>
   );

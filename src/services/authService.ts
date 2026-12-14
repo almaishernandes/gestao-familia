@@ -17,6 +17,18 @@ export async function signOut() {
   if (error) throw error;
 }
 
+export async function requestPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/redefinir-senha`,
+  });
+  if (error) throw error;
+}
+
+export async function updatePassword(newPassword: string) {
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw error;
+}
+
 export async function joinFamilyByCode(inviteCode: string, fullName: string) {
   const { data, error } = await supabase.rpc("join_family_by_code", {
     p_invite_code: inviteCode,
