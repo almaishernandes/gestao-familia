@@ -103,38 +103,74 @@ function SubscriptionModal({
 
 function NewFamilyModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
   const [name, setName] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("Eu01");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(false);
+  const [result, setResult] = useState<{ email: string; password: string } | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !fullName.trim() || !email.trim() || !password.trim()) return;
     setLoading(true);
     try {
-      await adminService.adminCreateFamily(name.trim());
-      setResult(true);
+      const created = await adminService.adminCreateFamily(name.trim(), fullName.trim(), email.trim(), password.trim());
+      setResult({ email: created.email, password: created.password });
       onCreated();
-    } catch {
-      toastError("Não foi possível criar a família.");
+    } catch (err: any) {
+      toastError(err.message ?? "Não foi possível criar a família.");
     } finally {
       setLoading(false);
     }
   }
 
+  function copyCredentials(email: string, password: string) {
+    navigator.clipboard.writeText(`Acesse https://familia.institutohernandes.com.br\nE-mail: ${email}\nSenha: ${password}`);
+    toastSuccess("Credenciais copiadas!");
+  }
+
   function handleClose() {
     setName("");
-    setResult(false);
+    setFullName("");
+    setEmail("");
+    setPassword("Eu01");
+    setResult(null);
     onClose();
   }
 
   return (
     <Modal open={open} onClose={handleClose} title="Cadastrar nova família">
       {result ? (
-        <div className="text-center space-y-4">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Família criada! Agora clique no ícone de pessoas (👥) na lista para cadastrar o login de cada membro.
-          </p>
-          <PrimaryButton onClick={handleClose}>Concluir</PrimaryButton>
+        <div className="space-y-4">
+          <div className="rounded-2xl border-2 border-sage-400 bg-sage-50 dark:bg-sage-600/20 p-4 space-y-3">
+            <p className="text-sm font-semibold text-sage-700 dark:text-sage-300">
+              ✅ Família criada! Anote ou copie o login antes de fechar — a senha não aparece de novo.
+            </p>
+            <div className="space-y-1.5">
+              <div>
+                <p className="text-[11px] uppercase tracking-wide text-slate-400">E-mail</p>
+                <p className="font-mono text-sm font-medium text-slate-800 dark:text-slate-100 break-all">{result.email}</p>
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wide text-slate-400">Senha</p>
+                <p className="font-mono text-xl font-bold tracking-widest text-sage-700 dark:text-sage-300">{result.password}</p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => copyCredentials(result.email, result.password)}
+                className="flex-1 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium py-2"
+              >
+                Copiar dados de acesso
+              </button>
+              <button
+                onClick={handleClose}
+                className="rounded-xl border border-slate-200 dark:border-slate-600 text-sm font-medium px-3 py-2 text-slate-500"
+              >
+                OK, anotei
+              </button>
+            </div>
+          </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -145,6 +181,30 @@ function NewFamilyModal({ open, onClose, onCreated }: { open: boolean; onClose: 
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
+          <TextField
+            label="Nome do responsável"
+            required
+            placeholder="Ex: Maria Silva"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+          />
+          <TextField
+            label="E-mail de acesso"
+            type="email"
+            required
+            placeholder="familia@exemplo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <TextField
+            label="Senha"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <p className="text-xs text-slate-400">
+            Esse é o login único da família. Todos os membros entram com o mesmo e-mail e senha.
+          </p>
           <PrimaryButton type="submit" disabled={loading}>
             {loading ? "Criando..." : "Criar família"}
           </PrimaryButton>
@@ -214,8 +274,6 @@ function DeleteFamilyModal({
   );
 }
 
-const RELATIONSHIP_OPTIONS = ["Pai", "Mãe", "Filho", "Filha", "Avô", "Avó", "Outro"];
-
 function MembersModal({
   family,
   open,
@@ -227,12 +285,6 @@ function MembersModal({
 }) {
   const [members, setMembers] = useState<AdminMemberRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [relationship, setRelationship] = useState(RELATIONSHIP_OPTIONS[0]);
-  const [creating, setCreating] = useState(false);
-  const [result, setResult] = useState<{ email: string; password: string } | null>(null);
 
   const reload = useCallback(async () => {
     if (!family) return;
@@ -250,73 +302,12 @@ function MembersModal({
     if (open) reload();
   }, [open, reload]);
 
-  useEffect(() => {
-    if (!open) {
-      setShowForm(false);
-      setFullName("");
-      setEmail("");
-      setRelationship(RELATIONSHIP_OPTIONS[0]);
-      setResult(null);
-    }
-  }, [open]);
-
-  async function handleCreate(e: React.FormEvent) {
-    e.preventDefault();
-    if (!family || !fullName.trim() || !email.trim()) return;
-    setCreating(true);
-    try {
-      const created = await adminService.adminCreateMember(family.id, fullName.trim(), email.trim(), relationship);
-      setResult(created);
-      setFullName("");
-      setEmail("");
-      setShowForm(false);
-      await reload();
-    } catch (err: any) {
-      toastError(err.message ?? "Não foi possível cadastrar o membro.");
-    } finally {
-      setCreating(false);
-    }
-  }
-
-  function copyCredentials(email: string, password: string) {
-    navigator.clipboard.writeText(`Acesse https://familia.institutohernandes.com.br\nE-mail: ${email}\nSenha: ${password}`);
-    toastSuccess("Credenciais copiadas!");
-  }
-
   return (
     <Modal open={open} onClose={onClose} title={`Membros — ${family?.name ?? ""}`}>
       <div className="space-y-4">
-        {result && (
-          <div className="rounded-2xl border-2 border-sage-400 bg-sage-50 dark:bg-sage-600/20 p-4 space-y-3">
-            <p className="text-sm font-semibold text-sage-700 dark:text-sage-300">
-              ✅ Login criado! Anote ou copie antes de fechar — a senha não aparece de novo.
-            </p>
-            <div className="space-y-1.5">
-              <div>
-                <p className="text-[11px] uppercase tracking-wide text-slate-400">E-mail</p>
-                <p className="font-mono text-sm font-medium text-slate-800 dark:text-slate-100 break-all">{result.email}</p>
-              </div>
-              <div>
-                <p className="text-[11px] uppercase tracking-wide text-slate-400">Senha</p>
-                <p className="font-mono text-xl font-bold tracking-widest text-sage-700 dark:text-sage-300">{result.password}</p>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => copyCredentials(result.email, result.password)}
-                className="flex-1 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium py-2"
-              >
-                Copiar dados de acesso
-              </button>
-              <button
-                onClick={() => setResult(null)}
-                className="rounded-xl border border-slate-200 dark:border-slate-600 text-sm font-medium px-3 py-2 text-slate-500"
-              >
-                OK, anotei
-              </button>
-            </div>
-          </div>
-        )}
+        <p className="text-xs text-slate-400">
+          A família usa um único login. Os membros são cadastrados pela própria família, dentro do app.
+        </p>
 
         {loading ? (
           <p className="text-sm text-slate-400 text-center py-4">Carregando...</p>
@@ -335,34 +326,6 @@ function MembersModal({
               <p className="text-sm text-slate-400 text-center py-2">Nenhum membro cadastrado ainda.</p>
             )}
           </ul>
-        )}
-
-        {showForm ? (
-          <form onSubmit={handleCreate} className="space-y-3 border-t border-slate-100 dark:border-slate-700 pt-4">
-            <TextField label="Nome completo" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
-            <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            <SelectField label="Parentesco" value={relationship} onChange={(e) => setRelationship(e.target.value)}>
-              {RELATIONSHIP_OPTIONS.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </SelectField>
-            <p className="text-xs text-slate-400">
-              A senha é gerada automaticamente (Eu01, Eu02, ...) e pode ser trocada depois pelo próprio membro.
-            </p>
-            <PrimaryButton type="submit" disabled={creating}>
-              {creating ? "Criando..." : "Criar login"}
-            </PrimaryButton>
-          </form>
-        ) : (
-          <button
-            onClick={() => setShowForm(true)}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-sm font-medium py-2.5"
-          >
-            <Plus className="h-4 w-4" />
-            Adicionar membro
-          </button>
         )}
       </div>
     </Modal>

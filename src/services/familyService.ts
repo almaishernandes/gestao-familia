@@ -90,6 +90,27 @@ export async function fetchProfileDetails(familyId: string, profileId: string): 
   };
 }
 
+export async function addFamilyMemberProfile(
+  familyId: string,
+  fullName: string,
+  relationship: string,
+  canViewFinances = true
+): Promise<string> {
+  const { data, error } = await supabase.rpc("add_family_member_profile", {
+    p_family_id: familyId,
+    p_full_name: fullName,
+    p_relationship: relationship || null,
+    p_can_view_finances: canViewFinances,
+  });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function removeFamilyMemberProfile(profileId: string) {
+  const { error } = await supabase.rpc("remove_family_member_profile", { p_profile_id: profileId });
+  if (error) throw error;
+}
+
 export async function updateProfileDetails(
   familyId: string,
   profileId: string,

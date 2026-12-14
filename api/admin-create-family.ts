@@ -31,42 +31,31 @@ export default async function handler(req: any, res: any) {
   }
   const callerId = userData.user.id;
 
-  const { familyId, fullName, email, relationship } = req.body ?? {};
-  if (!familyId || !fullName || !email) {
-    res.status(400).json({ error: "familyId, fullName e email são obrigatórios." });
-    return;
-  }
-
   const { data: isAdminRow } = await db
     .from("platform_admins")
     .select("profile_id")
     .eq("profile_id", callerId)
     .maybeSingle();
-
-  const { data: ownerRow } = await db
-    .from("family_members")
-    .select("profile_id")
-    .eq("family_id", familyId)
-    .eq("profile_id", callerId)
-    .eq("role", "owner")
-    .maybeSingle();
-
-  if (!isAdminRow && !ownerRow) {
-    res.status(403).json({ error: "Só o suporte ou o responsável pela família pode cadastrar membros." });
+  if (!isAdminRow) {
+    res.status(403).json({ error: "Apenas o suporte pode cadastrar famílias." });
     return;
   }
 
-  const { count, error: countError } = await db
-    .from("family_members")
-    .select("id", { count: "exact", head: true })
-    .eq("family_id", familyId);
-  if (countError) {
-    res.status(500).json({ error: countError.message });
+  const { name, fullName, email, password } = req.body ?? {};
+  if (!name || !fullName || !email || !password) {
+    res.status(400).json({ error: "name, fullName, email e password são obrigatórios." });
     return;
   }
 
-  const seq = (count ?? 0) + 1;
-  const password = `Eu${String(seq).padStart(2, "0")}`;
+  const { data: family, error: familyError } = await db
+    .from("families")
+    .insert({ name })
+    .select("id")
+    .single();
+  if (familyError || !family) {
+    res.status(500).json({ error: familyError?.message ?? "Não foi possível criar a família." });
+    return;
+  }
 
   const { data: created, error: createError } = await db.auth.admin.createUser({
     email,
@@ -75,28 +64,28 @@ export default async function handler(req: any, res: any) {
     user_metadata: { full_name: fullName },
   });
   if (createError || !created?.user) {
-    res.status(400).json({ error: createError?.message ?? "Não foi possível criar o login." });
+    await db.from("families").delete().eq("id", family.id);
+    res.status(400).json({ error: createError?.message ?? "Não foi possível criar o login da família." });
     return;
   }
 
-  const newUserId = created.user.id;
+  const ownerId = created.user.id;
 
   const { error: profileError } = await db
     .from("profiles")
-    .upsert({ id: newUserId, full_name: fullName }, { onConflict: "id" });
+    .upsert({ id: ownerId, full_name: fullName }, { onConflict: "id" });
   if (profileError) {
     res.status(500).json({ error: profileError.message });
     return;
   }
 
-  const role = seq === 1 ? "owner" : "adult";
   const { error: memberError } = await db
     .from("family_members")
-    .insert({ family_id: familyId, profile_id: newUserId, role, relationship: relationship || null });
+    .insert({ family_id: family.id, profile_id: ownerId, role: "owner" });
   if (memberError) {
     res.status(500).json({ error: memberError.message });
     return;
   }
 
-  res.status(200).json({ email, password });
+  res.status(200).json({ familyId: family.id, email, password });
 }

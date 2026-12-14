@@ -54,11 +54,28 @@ export async function fetchAllFamilies(): Promise<AdminFamilyRow[]> {
   }));
 }
 
-export async function adminCreateFamily(name: string): Promise<{ familyId: string; inviteCode: string }> {
-  const { data, error } = await supabase.rpc("admin_create_family", { p_name: name }).single();
-  if (error) throw error;
-  const row = data as any;
-  return { familyId: row.family_id, inviteCode: row.invite_code };
+export async function adminCreateFamily(
+  name: string,
+  fullName: string,
+  email: string,
+  password: string
+): Promise<{ familyId: string; email: string; password: string }> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) throw new Error("Sessão expirada. Faça login de novo.");
+
+  const res = await fetch("/api/admin-create-family", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    body: JSON.stringify({ name, fullName, email, password }),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error ?? "Não foi possível cadastrar a família.");
+  return body;
 }
 
 export async function adminDeleteFamily(familyId: string) {
@@ -85,30 +102,6 @@ export async function fetchFamilyMembers(familyId: string): Promise<AdminMemberR
     relationship: row.relationship,
     role: row.role,
   }));
-}
-
-export async function adminCreateMember(
-  familyId: string,
-  fullName: string,
-  email: string,
-  relationship: string
-): Promise<{ email: string; password: string }> {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session) throw new Error("Sessão expirada. Faça login de novo.");
-
-  const res = await fetch("/api/admin-create-member", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ familyId, fullName, email, relationship }),
-  });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error ?? "Não foi possível cadastrar o membro.");
-  return body;
 }
 
 export async function adminUpdateSubscription(
