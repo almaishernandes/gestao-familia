@@ -135,10 +135,12 @@ function FamilyApp() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/admin" element={<AdminPage />} />
-      <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
-      <Route path="/*" element={<FamilyApp />} />
-    </Routes>
+    <div className="phone-shell">
+      <Routes>
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+        <Route path="/*" element={<FamilyApp />} />
+      </Routes>
+    </div>
   );
 }

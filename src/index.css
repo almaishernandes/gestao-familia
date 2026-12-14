@@ -20,3 +20,40 @@
     @apply bg-slate-100 dark:bg-slate-700 rounded-full;
   }
 }
+
+/* Em telas largas, mostra o app como se fosse um celular: moldura escura
+   centralizada, igual às outras plataformas do Instituto Hernandes. */
+@media (min-width: 641px) {
+  body {
+    background: #0b1120;
+  }
+
+  #root {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+
+  .phone-shell {
+    position: relative;
+    width: 430px;
+    max-width: 92vw;
+    height: 900px;
+    max-height: 92vh;
+    border-radius: 2.5rem;
+    border: 10px solid #111827;
+    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    /* cria um "containing block" novo, assim elementos com position:fixed
+       dentro do app (barra inferior, modais) ficam presos à moldura, e não
+       à janela do navegador inteira. */
+    transform: translateZ(0);
+  }
+
+  .phone-shell > * {
+    height: 100%;
+    overflow-y: auto;
+  }
+}
