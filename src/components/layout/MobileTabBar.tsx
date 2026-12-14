@@ -20,7 +20,7 @@ export function MobileTabBar() {
   return (
     <>
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-t border-slate-100 dark:border-slate-700 flex justify-around items-stretch h-16 px-1 z-40"
+        className="fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-t border-slate-100 dark:border-slate-700 flex justify-around items-stretch h-16 px-1 z-40"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {primaryItems.map((item) => {
@@ -68,14 +68,14 @@ export function MobileTabBar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMoreOpen(false)}
-              className="md:hidden fixed inset-0 bg-slate-900/30 z-50"
+              className="fixed inset-0 bg-slate-900/30 z-50"
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
-              className="md:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-slate-800 rounded-t-2xl z-50 pb-safe"
+              className="fixed bottom-0 inset-x-0 bg-white dark:bg-slate-800 rounded-t-2xl z-50 pb-safe"
               style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1rem)" }}
             >
               <div className="flex items-center justify-between px-5 h-14 border-b border-slate-100 dark:border-slate-700">

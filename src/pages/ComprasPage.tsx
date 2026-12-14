@@ -216,7 +216,7 @@ export function ComprasPage() {
   const [scannerOpen, setScannerOpen] = useState(false);
 
   return (
-    <div className="p-4 md:p-8 max-w-4xl mx-auto pb-24 md:pb-8">
+    <div className="p-4 max-w-4xl mx-auto pb-24">
       {selected ? (
         <ListDetail listId={selected.id} title={selected.title} onBack={() => setSelected(null)} />
       ) : (

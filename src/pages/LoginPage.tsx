@@ -51,6 +51,9 @@ export function LoginPage() {
               <label className="text-sm font-medium text-slate-600 dark:text-slate-300">E-mail</label>
               <input
                 type="email"
+                name="email"
+                id="email"
+                autoComplete="username"
                 required
                 placeholder="seu@email.com"
                 value={email}
@@ -65,6 +68,9 @@ export function LoginPage() {
                 <div className="relative mt-1">
                   <input
                     type={showPassword ? "text" : "password"}
+                    name="password"
+                    id="password"
+                    autoComplete="current-password"
                     required
                     minLength={4}
                     value={password}

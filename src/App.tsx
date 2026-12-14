@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Home, AlertTriangle } from "lucide-react";
-import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { ToastHost } from "@/components/shared/ToastHost";
 import { DashboardPage } from "@/pages/DashboardPage";
@@ -115,8 +114,7 @@ function FamilyApp() {
 
   return (
     <div className="flex min-h-screen bg-slate-50 dark:bg-slate-900">
-      <Sidebar />
-      <main className="flex-1 min-w-0">
+      <main className="flex-1 min-w-0 max-w-xl mx-auto w-full">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeModule}

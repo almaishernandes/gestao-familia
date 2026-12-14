@@ -11,7 +11,7 @@ export function MuralPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="p-4 md:p-8 max-w-3xl mx-auto space-y-6 pb-24 md:pb-8"
+      className="p-4 max-w-3xl mx-auto space-y-6 pb-24"
     >
       <div>
         <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white">Mural da Família</h1>

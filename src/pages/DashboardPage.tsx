@@ -119,7 +119,7 @@ export function DashboardPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="p-4 md:p-8 max-w-4xl mx-auto space-y-6 pb-24 md:pb-8"
+      className="p-4 max-w-4xl mx-auto space-y-6 pb-24"
     >
       <div>
         <h1 className="font-display text-3xl font-semibold text-slate-900 dark:text-white">Olá, família! 👋</h1>

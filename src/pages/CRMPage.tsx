@@ -156,7 +156,7 @@ export function CRMPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="p-4 md:p-8 max-w-4xl mx-auto space-y-6 pb-24 md:pb-8"
+      className="p-4 max-w-4xl mx-auto space-y-6 pb-24"
     >
       <div className="flex items-center gap-2">
         <Radar className="h-6 w-6 text-sage-500" />

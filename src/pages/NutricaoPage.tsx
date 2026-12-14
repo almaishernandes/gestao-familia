@@ -108,7 +108,7 @@ export function NutricaoPage() {
   const dates = nutritionService.weekDates(weekStart);
 
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto pb-24 md:pb-8">
+    <div className="p-4 max-w-6xl mx-auto pb-24">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
         <div>
           <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white">Dieta da Família</h1>

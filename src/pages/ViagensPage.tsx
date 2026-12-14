@@ -561,7 +561,7 @@ export function ViagensPage() {
   const emptyCopy = CATEGORY_EMPTY_COPY[activeCategory];
 
   return (
-    <div className="p-4 md:p-8 max-w-4xl mx-auto pb-24 md:pb-8">
+    <div className="p-4 max-w-4xl mx-auto pb-24">
       {selected ? (
         <TripDetail trip={selected} onBack={() => setSelected(null)} onChanged={reload} />
       ) : (

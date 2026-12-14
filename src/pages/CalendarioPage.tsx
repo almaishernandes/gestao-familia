@@ -254,7 +254,7 @@ export function CalendarioPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-5xl mx-auto pb-24 md:pb-8">
+    <div className="p-4 max-w-5xl mx-auto pb-24">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white">Agenda da Família</h1>
         <button

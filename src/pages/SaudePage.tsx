@@ -867,7 +867,7 @@ export function SaudePage() {
   const [tab, setTab] = useState<Tab>("prontuario");
 
   return (
-    <div className="p-4 md:p-8 max-w-5xl mx-auto pb-24 md:pb-8">
+    <div className="p-4 max-w-5xl mx-auto pb-24">
       <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white mb-6">Prontuário Médico Familiar</h1>
 
       <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-700 mb-6 max-w-xl">
