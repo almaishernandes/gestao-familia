@@ -597,7 +597,7 @@ export function ViagensPage() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             {trips.map((trip) => {
               const progress = trip.savingsGoal > 0 ? Math.min((trip.savedTotal / trip.savingsGoal) * 100, 100) : 0;
               return (
