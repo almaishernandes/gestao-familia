@@ -9,7 +9,7 @@ import { useSession } from "@/hooks/useSession";
 import { LoginPage } from "@/pages/LoginPage";
 import * as adminService from "@/services/adminService";
 import { signOut } from "@/services/authService";
-import type { AdminFamilyRow, SubscriptionStatus } from "@/services/adminService";
+import type { AdminFamilyRow, AdminMemberRow, SubscriptionStatus } from "@/services/adminService";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -132,11 +132,7 @@ function NewFamilyModal({ open, onClose, onCreated }: { open: boolean; onClose: 
       {result ? (
         <div className="text-center space-y-4">
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Família criada! Entregue este código de convite ao responsável — ele cria a própria conta e usa o código
-            para entrar.
-          </p>
-          <p className="text-2xl font-mono font-semibold tracking-widest text-sage-600 bg-sage-50 dark:bg-sage-600/20 rounded-xl py-3">
-            {result.inviteCode}
+            Família criada! Agora clique no ícone de pessoas (👥) na lista para cadastrar o login de cada membro.
           </p>
           <PrimaryButton onClick={handleClose}>Concluir</PrimaryButton>
         </div>
@@ -218,6 +214,146 @@ function DeleteFamilyModal({
   );
 }
 
+const RELATIONSHIP_OPTIONS = ["Pai", "Mãe", "Filho", "Filha", "Avô", "Avó", "Outro"];
+
+function MembersModal({
+  family,
+  open,
+  onClose,
+}: {
+  family: AdminFamilyRow | null;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [members, setMembers] = useState<AdminMemberRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [relationship, setRelationship] = useState(RELATIONSHIP_OPTIONS[0]);
+  const [creating, setCreating] = useState(false);
+  const [result, setResult] = useState<{ email: string; password: string } | null>(null);
+
+  const reload = useCallback(async () => {
+    if (!family) return;
+    setLoading(true);
+    try {
+      setMembers(await adminService.fetchFamilyMembers(family.id));
+    } catch {
+      toastError("Não foi possível carregar os membros.");
+    } finally {
+      setLoading(false);
+    }
+  }, [family]);
+
+  useEffect(() => {
+    if (open) reload();
+  }, [open, reload]);
+
+  useEffect(() => {
+    if (!open) {
+      setShowForm(false);
+      setFullName("");
+      setEmail("");
+      setRelationship(RELATIONSHIP_OPTIONS[0]);
+      setResult(null);
+    }
+  }, [open]);
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    if (!family || !fullName.trim() || !email.trim()) return;
+    setCreating(true);
+    try {
+      const created = await adminService.adminCreateMember(family.id, fullName.trim(), email.trim(), relationship);
+      setResult(created);
+      setFullName("");
+      setEmail("");
+      await reload();
+    } catch (err: any) {
+      toastError(err.message ?? "Não foi possível cadastrar o membro.");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  function copyCredentials(email: string, password: string) {
+    navigator.clipboard.writeText(`Acesse https://familia.institutohernandes.com.br\nE-mail: ${email}\nSenha: ${password}`);
+    toastSuccess("Credenciais copiadas!");
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} title={`Membros — ${family?.name ?? ""}`}>
+      <div className="space-y-4">
+        {loading ? (
+          <p className="text-sm text-slate-400 text-center py-4">Carregando...</p>
+        ) : (
+          <ul className="space-y-2">
+            {members.map((m) => (
+              <li
+                key={m.profileId}
+                className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-slate-700 px-3 py-2"
+              >
+                <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{m.fullName}</span>
+                <span className="text-xs text-slate-400">{m.relationship ?? (m.role === "owner" ? "Responsável" : "")}</span>
+              </li>
+            ))}
+            {members.length === 0 && (
+              <p className="text-sm text-slate-400 text-center py-2">Nenhum membro cadastrado ainda.</p>
+            )}
+          </ul>
+        )}
+
+        {result && (
+          <div className="rounded-xl bg-sage-50 dark:bg-sage-600/20 p-3 space-y-1">
+            <p className="text-sm text-sage-700 dark:text-sage-300 font-medium">Login criado!</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              E-mail: <span className="font-mono">{result.email}</span>
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Senha: <span className="font-mono font-semibold">{result.password}</span>
+            </p>
+            <button
+              onClick={() => copyCredentials(result.email, result.password)}
+              className="text-xs text-sage-600 font-medium hover:underline"
+            >
+              Copiar dados de acesso
+            </button>
+          </div>
+        )}
+
+        {showForm ? (
+          <form onSubmit={handleCreate} className="space-y-3 border-t border-slate-100 dark:border-slate-700 pt-4">
+            <TextField label="Nome completo" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+            <TextField label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <SelectField label="Parentesco" value={relationship} onChange={(e) => setRelationship(e.target.value)}>
+              {RELATIONSHIP_OPTIONS.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </SelectField>
+            <p className="text-xs text-slate-400">
+              A senha é gerada automaticamente (Eu01, Eu02, ...) e pode ser trocada depois pelo próprio membro.
+            </p>
+            <PrimaryButton type="submit" disabled={creating}>
+              {creating ? "Criando..." : "Criar login"}
+            </PrimaryButton>
+          </form>
+        ) : (
+          <button
+            onClick={() => setShowForm(true)}
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-sm font-medium py-2.5"
+          >
+            <Plus className="h-4 w-4" />
+            Adicionar membro
+          </button>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
 function AdminDashboard() {
   const [families, setFamilies] = useState<AdminFamilyRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -225,6 +361,7 @@ function AdminDashboard() {
   const [search, setSearch] = useState("");
   const [subscriptionTarget, setSubscriptionTarget] = useState<AdminFamilyRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminFamilyRow | null>(null);
+  const [membersTarget, setMembersTarget] = useState<AdminFamilyRow | null>(null);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -334,6 +471,13 @@ function AdminDashboard() {
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-1 justify-end">
+                      <button
+                        onClick={() => setMembersTarget(f)}
+                        className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+                        title="Gerenciar membros"
+                      >
+                        <Users className="h-3.5 w-3.5 text-slate-400" />
+                      </button>
                       <button onClick={() => copyCode(f.inviteCode)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
                         <Copy className="h-3.5 w-3.5 text-slate-400" />
                       </button>
@@ -356,6 +500,7 @@ function AdminDashboard() {
       </main>
 
       <NewFamilyModal open={modalOpen} onClose={() => setModalOpen(false)} onCreated={reload} />
+      <MembersModal family={membersTarget} open={!!membersTarget} onClose={() => setMembersTarget(null)} />
       <SubscriptionModal
         family={subscriptionTarget}
         open={!!subscriptionTarget}

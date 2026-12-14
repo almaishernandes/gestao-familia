@@ -66,6 +66,51 @@ export async function adminDeleteFamily(familyId: string) {
   if (error) throw error;
 }
 
+export interface AdminMemberRow {
+  profileId: string;
+  fullName: string;
+  relationship: string | null;
+  role: "owner" | "adult" | "dependent";
+}
+
+export async function fetchFamilyMembers(familyId: string): Promise<AdminMemberRow[]> {
+  const { data, error } = await supabase
+    .from("family_members")
+    .select("role, relationship, profiles(id, full_name)")
+    .eq("family_id", familyId);
+  if (error) throw error;
+  return (data ?? []).map((row: any) => ({
+    profileId: row.profiles.id,
+    fullName: row.profiles.full_name,
+    relationship: row.relationship,
+    role: row.role,
+  }));
+}
+
+export async function adminCreateMember(
+  familyId: string,
+  fullName: string,
+  email: string,
+  relationship: string
+): Promise<{ email: string; password: string }> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) throw new Error("Sessão expirada. Faça login de novo.");
+
+  const res = await fetch("/api/admin-create-member", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    body: JSON.stringify({ familyId, fullName, email, relationship }),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error ?? "Não foi possível cadastrar o membro.");
+  return body;
+}
+
 export async function adminUpdateSubscription(
   familyId: string,
   status: SubscriptionStatus,
