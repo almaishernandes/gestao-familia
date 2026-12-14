@@ -15,6 +15,7 @@ export interface FamilyMember extends Profile {
 
 export type ModuleKey =
   | "dashboard"
+  | "crm"
   | "compras"
   | "nutricao"
   | "saude"

@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { ToastHost } from "@/components/shared/ToastHost";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { CRMPage } from "@/pages/CRMPage";
 import { MuralPage } from "@/pages/MuralPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
@@ -28,6 +29,7 @@ import { ptBR } from "date-fns/locale";
 
 const PAGES: Record<string, JSX.Element> = {
   dashboard: <DashboardPage />,
+  crm: <CRMPage />,
   compras: <ComprasPage />,
   nutricao: <NutricaoPage />,
   saude: <SaudePage />,
