@@ -269,6 +269,7 @@ function MembersModal({
       setResult(created);
       setFullName("");
       setEmail("");
+      setShowForm(false);
       await reload();
     } catch (err: any) {
       toastError(err.message ?? "Não foi possível cadastrar o membro.");
@@ -285,6 +286,38 @@ function MembersModal({
   return (
     <Modal open={open} onClose={onClose} title={`Membros — ${family?.name ?? ""}`}>
       <div className="space-y-4">
+        {result && (
+          <div className="rounded-2xl border-2 border-sage-400 bg-sage-50 dark:bg-sage-600/20 p-4 space-y-3">
+            <p className="text-sm font-semibold text-sage-700 dark:text-sage-300">
+              ✅ Login criado! Anote ou copie antes de fechar — a senha não aparece de novo.
+            </p>
+            <div className="space-y-1.5">
+              <div>
+                <p className="text-[11px] uppercase tracking-wide text-slate-400">E-mail</p>
+                <p className="font-mono text-sm font-medium text-slate-800 dark:text-slate-100 break-all">{result.email}</p>
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wide text-slate-400">Senha</p>
+                <p className="font-mono text-xl font-bold tracking-widest text-sage-700 dark:text-sage-300">{result.password}</p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => copyCredentials(result.email, result.password)}
+                className="flex-1 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium py-2"
+              >
+                Copiar dados de acesso
+              </button>
+              <button
+                onClick={() => setResult(null)}
+                className="rounded-xl border border-slate-200 dark:border-slate-600 text-sm font-medium px-3 py-2 text-slate-500"
+              >
+                OK, anotei
+              </button>
+            </div>
+          </div>
+        )}
+
         {loading ? (
           <p className="text-sm text-slate-400 text-center py-4">Carregando...</p>
         ) : (
@@ -302,24 +335,6 @@ function MembersModal({
               <p className="text-sm text-slate-400 text-center py-2">Nenhum membro cadastrado ainda.</p>
             )}
           </ul>
-        )}
-
-        {result && (
-          <div className="rounded-xl bg-sage-50 dark:bg-sage-600/20 p-3 space-y-1">
-            <p className="text-sm text-sage-700 dark:text-sage-300 font-medium">Login criado!</p>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              E-mail: <span className="font-mono">{result.email}</span>
-            </p>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Senha: <span className="font-mono font-semibold">{result.password}</span>
-            </p>
-            <button
-              onClick={() => copyCredentials(result.email, result.password)}
-              className="text-xs text-sage-600 font-medium hover:underline"
-            >
-              Copiar dados de acesso
-            </button>
-          </div>
         )}
 
         {showForm ? (
