@@ -88,17 +88,31 @@ export function MobileTabBar() {
                 {moreItems.map((item) => {
                   const Icon = item.icon;
                   const active = activeModule === item.key;
+                  const itemClassName = cn(
+                    "flex flex-col items-center justify-center gap-1.5 rounded-xl py-4 border",
+                    active
+                      ? "border-sage-400 bg-sage-50 dark:bg-sage-600/10 text-sage-600"
+                      : "border-slate-100 dark:border-slate-700 text-slate-500 dark:text-slate-300"
+                  );
+
+                  if (item.href) {
+                    return (
+                      <a
+                        key={item.key}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setMoreOpen(false)}
+                        className={itemClassName}
+                      >
+                        <Icon className="h-5 w-5" />
+                        <span className="text-xs font-medium">{item.label}</span>
+                      </a>
+                    );
+                  }
+
                   return (
-                    <button
-                      key={item.key}
-                      onClick={() => selectModule(item.key)}
-                      className={cn(
-                        "flex flex-col items-center justify-center gap-1.5 rounded-xl py-4 border",
-                        active
-                          ? "border-sage-400 bg-sage-50 dark:bg-sage-600/10 text-sage-600"
-                          : "border-slate-100 dark:border-slate-700 text-slate-500 dark:text-slate-300"
-                      )}
-                    >
+                    <button key={item.key} onClick={() => selectModule(item.key)} className={itemClassName}>
                       <Icon className="h-5 w-5" />
                       <span className="text-xs font-medium">{item.label}</span>
                     </button>

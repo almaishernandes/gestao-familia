@@ -9,6 +9,7 @@ import {
   Rss,
   CalendarDays,
   FolderLock,
+  TreePine,
   type LucideIcon,
 } from "lucide-react";
 import type { ModuleKey } from "@/types/domain";
@@ -17,6 +18,8 @@ export interface NavItem {
   key: ModuleKey;
   label: string;
   icon: LucideIcon;
+  /** Quando presente, o item abre esse link externo em vez de trocar de módulo interno. */
+  href?: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -26,10 +29,16 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "calendario", label: "Agenda", icon: CalendarDays },
   { key: "compras", label: "Compras", icon: ShoppingCart },
   { key: "nutricao", label: "Dieta da Família", icon: Salad },
-  { key: "saude", label: "Saúde", icon: HeartPulse },
-  { key: "viagens", label: "Viagens", icon: Plane },
-  { key: "financas", label: "Finanças", icon: Wallet },
-  { key: "documentos", label: "Documentos", icon: FolderLock },
+  { key: "saude", label: "Saúde da Família", icon: HeartPulse },
+  { key: "viagens", label: "Viagens da Família", icon: Plane },
+  { key: "financas", label: "Finanças da Família", icon: Wallet },
+  { key: "documentos", label: "Documentos da Família", icon: FolderLock },
+  {
+    key: "genealogia",
+    label: "Genealogia da Família",
+    icon: TreePine,
+    href: "https://genograma.institutohernandes.com.br",
+  },
 ];
 
 // Itens fixos na barra inferior mobile — os demais ficam atrás do botão "Mais"

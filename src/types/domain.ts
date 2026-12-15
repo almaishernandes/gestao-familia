@@ -23,7 +23,8 @@ export type ModuleKey =
   | "financas"
   | "feed"
   | "calendario"
-  | "documentos";
+  | "documentos"
+  | "genealogia";
 
 export interface FeedPost {
   id: string;
